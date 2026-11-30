@@ -6,6 +6,21 @@ type EnquiryLinkType = 'mailto' | 'consulting_cta'
 
 type GtagFn = (...args: unknown[]) => void
 
+function safeLinkUrl(linkType: EnquiryLinkType, linkUrl?: string) {
+  if (!linkUrl) return undefined
+  if (linkType === 'mailto' || linkUrl.toLowerCase().startsWith('mailto:')) return 'mailto:'
+  return linkUrl
+}
+
+function safeLinkText(linkText?: string) {
+  const text = (linkText || '')
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+    .slice(0, 120)
+  return text || undefined
+}
+
 export function trackEnquiryClick(linkType: EnquiryLinkType, linkUrl?: string, linkText?: string) {
   if (typeof window === 'undefined') return
   const gtag = (window as Window & { gtag?: GtagFn }).gtag
@@ -16,8 +31,9 @@ export function trackEnquiryClick(linkType: EnquiryLinkType, linkUrl?: string, l
     link_type: linkType,
     page_path: window.location.pathname,
   }
-  if (linkUrl) params.link_url = linkUrl
-  const text = (linkText || '').trim().slice(0, 120)
+  const url = safeLinkUrl(linkType, linkUrl)
+  if (url) params.link_url = url
+  const text = safeLinkText(linkText)
   if (text) params.link_text = text
 
   gtag('event', 'enquiry_click', params)

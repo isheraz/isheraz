@@ -27,8 +27,8 @@ export function toPublicNowItems<T extends { text?: string | null; tag?: string 
 export function publicStatusLabel(label?: string | null, fallback = 'Early access') {
   if (!label) return label
   const cleaned = label
+    .replace(/\b\d{1,3}(?:,\d{3})*\+?\s*waitlist\b/ig, '')
     .replace(/\s*[·•|,–—-]\s*[^·•|,–—-]*waitlist[^·•|,–—-]*/ig, '')
-    .replace(/\b\d+\+?\s*waitlist\b/ig, '')
     .replace(/\bwaitlist\b/ig, '')
     .replace(/\s{2,}/g, ' ')
     .replace(/\s*[·•|,–—-]\s*$/g, '')
@@ -86,12 +86,81 @@ function tidyPublicCopy(value: string): string {
     .trim()
 }
 
-function dropFlaggedSentences(text: string): string {
-  const pieces = text.match(/[^.?!]+[.?!]?/g) || []
-  return pieces
-    .filter(piece => !/cadence|waitlist|runoncadence/i.test(piece))
-    .map(piece => piece.replace(/^\s+/, ''))
-    .join(' ')
+const HIDDEN_CLAIM = /cadence|waitlist|runoncadence/i
+
+type HtmlToken =
+  | { type: 'tag'; raw: string; name: string; closing: boolean; selfClosing: boolean }
+  | { type: 'text'; raw: string }
+
+function tokenizeHtml(html: string): HtmlToken[] {
+  const tokens: HtmlToken[] = []
+  for (const raw of html.match(/<[^>]+>|[^<]+/g) || []) {
+    if (!raw.startsWith('<')) {
+      tokens.push({ type: 'text', raw })
+      continue
+    }
+    const name = (raw.match(/^<\/?\s*([a-zA-Z0-9]+)/) || [])[1]?.toLowerCase() || ''
+    tokens.push({
+      type: 'tag',
+      raw,
+      name,
+      closing: /^<\//.test(raw),
+      selfClosing: /\/>$/.test(raw) || /^(br|hr|img|wbr)$/.test(name),
+    })
+  }
+  return tokens
+}
+
+/** Drop sentences that mention Cadence or a waitlist, including when inline tags split the sentence. */
+function stripFlaggedSentences(html: string): string {
+  const tokens = tokenizeHtml(html)
+  let plain = ''
+  const spans: { index: number; start: number }[] = []
+  tokens.forEach((token, index) => {
+    if (token.type !== 'text') return
+    spans.push({ index, start: plain.length })
+    plain += token.raw
+  })
+
+  const hidden: Array<[number, number]> = []
+  for (const match of plain.matchAll(/[^.?!]+[.?!]?/g)) {
+    if (match.index == null || !HIDDEN_CLAIM.test(match[0])) continue
+    hidden.push([match.index, match.index + match[0].length])
+  }
+  const hiddenAt = (pos: number) => hidden.some(([start, end]) => pos >= start && pos < end)
+
+  const next = tokens.map(token => {
+    if (token.type !== 'text') return token
+    const span = spans.find(item => tokens[item.index] === token)
+    if (!span) return token
+    let raw = ''
+    for (let i = 0; i < token.raw.length; i++) {
+      if (!hiddenAt(span.start + i)) raw += token.raw[i]
+    }
+    return { ...token, raw }
+  })
+
+  const skip = new Set<number>()
+  const stack: { index: number; name: string }[] = []
+  next.forEach((token, index) => {
+    if (token.type !== 'tag' || token.selfClosing) return
+    if (!token.closing) {
+      stack.push({ index, name: token.name })
+      return
+    }
+    const open = [...stack].reverse().find(frame => frame.name === token.name)
+    if (!open) return
+    while (stack.length && stack[stack.length - 1] !== open) stack.pop()
+    stack.pop()
+    const inner = next.slice(open.index + 1, index)
+    const hasText = inner.some(item => item.type === 'text' && item.raw.trim())
+    const hasAtom = inner.some(item => item.type === 'tag' && item.selfClosing)
+    if (!hasText && !hasAtom) {
+      for (let i = open.index; i <= index; i++) skip.add(i)
+    }
+  })
+
+  return next.filter((_, index) => !skip.has(index)).map(token => token.raw).join('')
 }
 
 /**
@@ -108,13 +177,9 @@ export function stripHiddenClaims(value?: string | null): string {
     .replace(/,?\s*and building\s+(?:<strong>\s*)?Cadence(?:\s*<\/strong>)?\s+solo on weekends/gi, '')
     .replace(/<a\b[^>]*href=["'][^"']*runoncadence\.com[^"']*["'][^>]*>[\s\S]*?<\/a>/gi, '')
 
-  if (!/cadence|waitlist|runoncadence/i.test(next)) return tidyPublicCopy(next)
+  if (!HIDDEN_CLAIM.test(next)) return tidyPublicCopy(next)
 
-  next = next.replace(/(^|>)([^<]+)(?=<|$)/g, (_match, lead: string, text: string) => {
-    return lead + dropFlaggedSentences(text)
-  })
-
-  return tidyPublicCopy(next)
+  return tidyPublicCopy(stripFlaggedSentences(next))
 }
 
 export function publicEssayHtml(html?: string | null): string {
