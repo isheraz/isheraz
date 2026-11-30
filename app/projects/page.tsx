@@ -1,4 +1,5 @@
 import { createClient } from '@/utils/supabase/server'
+import { toPublicProjects } from '@/lib/public-content'
 import { ProjectsClient } from './projects-client'
 import { Nav } from '@/components/nav'
 import { Footer } from '@/components/footer'
@@ -26,13 +27,16 @@ export default async function ProjectsPage() {
   const { data: initialProjects } = await supabase
     .from('projects')
     .select('*')
+    .neq('slug', 'cadence')
     .order('year', { ascending: false })
     .limit(6)
-    
+
+  const rows = initialProjects || []
+
   return (
     <>
       <Nav />
-      <ProjectsClient initialProjects={initialProjects || []} />
+      <ProjectsClient initialProjects={toPublicProjects(rows)} initialHasMore={rows.length === 6} />
       <Footer />
     </>
   )

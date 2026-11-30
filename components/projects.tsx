@@ -1,11 +1,17 @@
 import { ArrowUpRight } from './icons'
 import Link from 'next/link'
+import { toPublicProjects } from '@/lib/public-content'
 import { createClient } from '@/utils/supabase/server'
 
 export async function Projects() {
   const supabase = await createClient()
-  const { data: projects } = await supabase.from('projects').select('*').eq('is_featured', true).order('year', { ascending: false })
-  const items = projects || []
+  const { data: projects } = await supabase
+    .from('projects')
+    .select('*')
+    .eq('is_featured', true)
+    .neq('slug', 'cadence')
+    .order('year', { ascending: false })
+  const items = toPublicProjects(projects || [])
 
   // but for the home page we want to use the DB featured projects.
   

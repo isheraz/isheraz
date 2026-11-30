@@ -195,7 +195,6 @@ function HeroStat() {
       <div className="hero-stat-row">
         <div className="mini"><b>59</b><span>repositories</span></div>
         <div className="mini"><b>7</b><span>orgs · sociable-tech, pitb-iep, …</span></div>
-        <div className="mini"><b>200+</b><span>Chasyr waitlist</span></div>
         <div className="mini"><b>$1M</b><span>largest project owned</span></div>
       </div>
     </div>

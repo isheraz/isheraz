@@ -1,22 +1,33 @@
 import React from 'react'
 import { LogoWordmark } from './logo'
 import { formatRelativeDate } from '@/utils/formatters'
+import { newerIsoDate, toPublicProjects } from '@/lib/public-content'
 import { createClient } from '@/utils/supabase/server'
 
 export async function Footer() {
   const supabase = await createClient()
 
-  // Fetch site settings and footer projects in parallel
-  const [settingsRes, projectsRes] = await Promise.all([
+  const [settingsRes, projectsRes, essayRes] = await Promise.all([
     supabase.from('site_settings').select('*').single(),
-    supabase.from('projects').select('*').order('year', { ascending: false }).limit(5)
+    supabase.from('projects').select('*').neq('slug', 'cadence').order('year', { ascending: false }).limit(8),
+    supabase
+      .from('essays')
+      .select('published_at')
+      .eq('is_published', true)
+      .not('published_at', 'is', null)
+      .lte('published_at', new Date().toISOString())
+      .order('published_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ])
 
   const siteSettings = settingsRes.data
-  const projects = projectsRes.data || []
+  const projects = toPublicProjects(projectsRes.data || []).slice(0, 5)
 
   const year = new Date().getFullYear()
-  const lastShippedText = formatRelativeDate(siteSettings?.last_shipped_date)
+  const lastShippedText = formatRelativeDate(
+    newerIsoDate(siteSettings?.last_shipped_date, essayRes.data?.published_at)
+  )
 
   return (
     <footer className="footer">
