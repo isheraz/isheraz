@@ -3,12 +3,14 @@ import { useState } from 'react'
 import { Check, Arrow } from './icons'
 import { createClient } from '@/utils/supabase/client'
 import { countLabel } from '@/utils/formatters'
+import { trackEnquiryClick } from './enquiry-tracker'
 
 export function HireClient({ tiers = [] }: { tiers?: any[] }) {
   const [loading, setLoading] = useState<string | null>(null)
   const supabase = createClient()
 
-  async function handleCheckout(tierId: string) {
+  async function handleCheckout(tierId: string, linkText?: string) {
+    trackEnquiryClick('consulting_cta', undefined, linkText)
     setLoading(tierId)
     try {
       const { data, error } = await supabase.functions.invoke('create-checkout', {
@@ -67,7 +69,7 @@ export function HireClient({ tiers = [] }: { tiers?: any[] }) {
               ) : t.stripe_price_id ? (
                 <button 
                   className={`btn tier-cta ${t.is_featured ? 'btn-accent' : ''}`} 
-                  onClick={() => handleCheckout(t.id)}
+                  onClick={() => handleCheckout(t.id, t.cta_text)}
                   disabled={loading === t.id}
                   style={{ width: '100%' }}
                 >

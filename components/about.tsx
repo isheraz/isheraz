@@ -1,6 +1,12 @@
 import sanitizeHtml from 'sanitize-html'
 import { createClient } from '@/utils/supabase/server'
 import { countLabel } from '@/utils/formatters'
+import { stripHiddenClaims } from '@/lib/public-content'
+
+function publicMeta(value: string | null | undefined, fallback: string) {
+  const cleaned = stripHiddenClaims(value)
+  return cleaned.trim() || fallback
+}
 
 export async function About() {
   const supabase = await createClient()
@@ -29,13 +35,13 @@ export async function About() {
   const defaultBio = (
     <>
       <p><strong>Sheraz Ahmed.</strong> Solutions Architect, engineering leader, AI product builder. I've been shipping software for 11+ years — from CodeIgniter backends serving 100K OTT users at TV2U, to 25-project portfolios at InvoZone, to architecting AI voice agents for Australian SMBs at 9T5 / Sociabletech.</p>
-      <p>I was an early adopter of AI-assisted development and have spent the past two years embedding AI tools — voice agents, LLMs, RAG pipelines, autonomous outreach — into production products and engineering teams. Currently leading architecture for <strong>Chasyr</strong> and <strong>Adjudication.io</strong>, consulting the <strong>Punjab Government</strong> pro-bono on AI for special-needs education, and building <strong>Cadence</strong> solo on weekends.</p>
+      <p>I was an early adopter of AI-assisted development and have spent the past two years embedding AI tools — voice agents, LLMs, RAG pipelines, autonomous outreach — into production products and engineering teams. Currently leading architecture for <strong>Chasyr</strong> and <strong>Adjudication.io</strong>, consulting the <strong>Punjab Government</strong> pro-bono on AI for special-needs education.</p>
       <p>My philosophy: <em>good code is an art form — and with AI filling the knowledge gap, that's more true than ever.</em> AI doesn't replace the engineer; it removes the knowledge ceiling. Craftsmanship matters more now, not less.</p>
       <p style={{ marginTop: 28 }}>Want to talk? <a href="mailto:sherazahmdd@gmail.com" style={{ color: 'var(--accent-text)', borderBottom: '1px solid' }}>sherazahmdd@gmail.com</a> · <a href="https://github.com/isheraz" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-text)', borderBottom: '1px solid' }}>@isheraz</a></p>
     </>
   )
 
-  const sanitizedBio = siteSettings?.bio_text ? sanitizeHtml(siteSettings.bio_text) : null
+  const sanitizedBio = siteSettings?.bio_text ? stripHiddenClaims(sanitizeHtml(siteSettings.bio_text)) : null
 
   return (
     <section id="about">
@@ -55,12 +61,12 @@ export async function About() {
             )}
           </div>
           <div className="about-meta">
-            <div className="about-meta-row"><b>Currently</b><span>{siteSettings?.meta_currently || 'Sr. Solutions Engineer, 9T5'}</span></div>
-            <div className="about-meta-row"><b>Based in</b><span>{siteSettings?.meta_based_in || 'Lahore, Pakistan · UTC+5'}</span></div>
-            <div className="about-meta-row"><b>Education</b><span>{siteSettings?.meta_education || 'BS SE, Lancaster & COMSATS'}</span></div>
-            <div className="about-meta-row"><b>Stack</b><span>{siteSettings?.meta_stack || 'TS · Next · Supabase · AWS'}</span></div>
-            <div className="about-meta-row"><b>Side bets</b><span>{siteSettings?.meta_side_bets || '4 in flight'}</span></div>
-            <div className="about-meta-row"><b>Reading</b><span>{siteSettings?.meta_reading || 'A Philosophy of Software Design'}</span></div>
+            <div className="about-meta-row"><b>Currently</b><span>{publicMeta(siteSettings?.meta_currently, 'Sr. Solutions Engineer, 9T5')}</span></div>
+            <div className="about-meta-row"><b>Based in</b><span>{publicMeta(siteSettings?.meta_based_in, 'Lahore, Pakistan · UTC+5')}</span></div>
+            <div className="about-meta-row"><b>Education</b><span>{publicMeta(siteSettings?.meta_education, 'BS SE, Lancaster & COMSATS')}</span></div>
+            <div className="about-meta-row"><b>Stack</b><span>{publicMeta(siteSettings?.meta_stack, 'TS · Next · Supabase · AWS')}</span></div>
+            <div className="about-meta-row"><b>Side bets</b><span>{publicMeta(siteSettings?.meta_side_bets, '4 in flight')}</span></div>
+            <div className="about-meta-row"><b>Reading</b><span>{publicMeta(siteSettings?.meta_reading, 'A Philosophy of Software Design')}</span></div>
             <div className="about-meta-row"><b>Open to</b><span>{openToText}</span></div>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { EssayReader } from '@/components/essay-reader'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import { SITE_URL, absoluteUrl, DEFAULT_OG_IMAGE } from '@/lib/site'
+import { publicEssayHtml } from '@/lib/public-content'
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id: slug } = await params
@@ -85,7 +86,7 @@ export default async function EssayPage({ params }: { params: Promise<{ id: stri
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <EssayReader essay={essay} relatedEssays={relatedEssays || []} />
+      <EssayReader essay={{ ...essay, content: publicEssayHtml(essay.content) }} relatedEssays={relatedEssays || []} />
     </>
   )
 }

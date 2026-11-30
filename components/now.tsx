@@ -1,13 +1,15 @@
 import { NOW_ITEMS } from '@/lib/data'
+import { toPublicNowItems } from '@/lib/public-content'
 import { createClient } from '@/utils/supabase/server'
 
 export async function NowStrip() {
   const supabase = await createClient()
   const { data: updates } = await supabase.from('now_updates').select('*').order('created_at', { ascending: false })
   
-  const items = updates || []
+  const fromDb = (updates || []).length > 0
+  const source = fromDb ? updates || [] : NOW_ITEMS
   const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-  const itemsToRender = items.length > 0 ? items : NOW_ITEMS
+  const itemsToRender = toPublicNowItems(source)
 
   return (
     <div className="now-strip">

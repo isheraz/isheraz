@@ -25,7 +25,7 @@ I architect and ship products that matter. Currently building **Chasyr** (AI voi
 ## On My Portfolio
 
 - **[Essays](https://isheraz.com#essays)** — Long-form thinking on architecture, AI, and building at scale
-- **[Projects](https://isheraz.com#projects)** — Chasyr, Adjudication.io, Cadence, Column, Floty
+- **[Projects](https://isheraz.com#projects)** — Chasyr, Adjudication.io, Column, Floty
 - **[GitHub Stats](https://isheraz.com#github)** — 3,238 contributions/year · 1.2k PRs reviewed · 312 issues closed
 - **[Education](https://isheraz.com#education)** — AWS certifications, continuous learning
 - **[Now](https://isheraz.com#now)** — Current work and focus areas

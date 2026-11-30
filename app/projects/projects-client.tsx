@@ -3,11 +3,12 @@
 import React, { useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import { ArrowUpRight } from '@/components/icons'
+import { toPublicProjects } from '@/lib/public-content'
 
-export function ProjectsClient({ initialProjects }: { initialProjects: any[] }) {
-  const [projects, setProjects] = useState(initialProjects)
+export function ProjectsClient({ initialProjects, initialHasMore }: { initialProjects: any[]; initialHasMore?: boolean }) {
+  const [projects, setProjects] = useState(() => toPublicProjects(initialProjects))
   const [loading, setLoading] = useState(false)
-  const [hasMore, setHasMore] = useState(initialProjects.length === 6)
+  const [hasMore, setHasMore] = useState(initialHasMore ?? initialProjects.length === 6)
   const [page, setPage] = useState(1)
 
   const loadMore = async () => {
@@ -20,11 +21,12 @@ export function ProjectsClient({ initialProjects }: { initialProjects: any[] }) 
     const { data } = await supabase
       .from('projects')
       .select('*')
+      .neq('slug', 'cadence')
       .order('year', { ascending: false })
       .range(from, to)
 
     if (data && data.length > 0) {
-      setProjects(prev => [...prev, ...data])
+      setProjects(prev => [...prev, ...toPublicProjects(data)])
       setPage(p => p + 1)
       if (data.length < 6) setHasMore(false)
     } else {

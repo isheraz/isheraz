@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Script from 'next/script'
 import { GoogleAnalytics } from '@next/third-parties/google'
+import { EnquiryTracker } from '@/components/enquiry-tracker'
 import { LoaderWrapper } from '@/components/loader-wrapper'
 import { ThemeProvider } from '@/components/providers'
 import { GSAPProvider } from '@/components/gsap-provider'
@@ -81,6 +82,7 @@ export default function RootLayout({
         </ThemeProvider>
       </body>
       {gaMeasurementId ? <GoogleAnalytics gaId={gaMeasurementId} /> : null}
+      {gaMeasurementId ? <EnquiryTracker /> : null}
       <Script
         src="https://huxton-collector-1040079170895.us-central1.run.app/h.js?s=hx_KY6kAVqUOd6pJAAo"
         strategy="afterInteractive"

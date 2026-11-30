@@ -8,7 +8,7 @@ export const PROJECTS = [
     desc: 'AI voice-agent platform for Australian SMBs. Voice agents negotiate payment plans, smart SMS/email handles follow-up, end-to-end case workflow with Xero integration and ACCC-compliant escalation.',
     stack: ['Next.js', 'TypeScript', 'Voice AI', 'Supabase', 'Xero API'],
     status: 'beta',
-    statusLabel: 'Early access · 200+ waitlist',
+    statusLabel: 'Early access',
     href: 'https://stage.chasyr.com',
     role: 'Architect + Full-stack',
     year: '2025',
@@ -29,19 +29,6 @@ export const PROJECTS = [
     logo: 'Ad',
   },
   {
-    id: 'cadence',
-    name: 'Cadence',
-    tag: 'LinkedIn Outreach Intelligence',
-    desc: "Ingests your company's product context, analyses your LinkedIn network, and generates a Reach Score for each connection - so outreach teams prioritise highest-probability prospects.",
-    stack: ['Next.js', 'LLM', 'LinkedIn API', 'Supabase'],
-    status: 'building',
-    statusLabel: 'In active dev',
-    href: 'https://runoncadence.com',
-    role: 'Solo build',
-    year: '2025',
-    logo: 'Ca',
-  },
-  {
     id: 'floty',
     name: 'Floty',
     tag: 'Fleet Management SaaS',
@@ -59,7 +46,6 @@ export const PROJECTS = [
 export const NOW_ITEMS = [
   { tag: 'SHIPPING', text: 'Chasyr voice agents closing real $$', accent: 'live' },
   { tag: 'ADVISORY', text: 'AI for special-needs ed @ Punjab Gov', accent: 'gov' },
-  { tag: 'BUILDING', text: 'Cadence - solo, on weekends', accent: 'build' },
   { tag: 'WRITING',  text: 'Essays on AI-first engineering teams', accent: 'write' },
 ];
 
@@ -424,7 +410,7 @@ export const ESSAY_BODIES = [
     { type: 'p', text: "A bug that resists three days of debugging is a sabr exercise. A hire that doesn't pan out, a launch that lands soft, a quarter that misses - sabr. Not stoic numbness. Active, deliberate patience." },
     { type: 'pull', text: '"Sabr is not the absence of struggle. It is the discipline to stay in it without being deformed by it."' },
     { type: 'h2', text: 'The compounding of small bets' },
-    { type: 'p', text: "Every venture I've started has needed two years to feel like anything. Chasyr is in early access at 200+ on the waitlist; that line on the chart is the visible part of work that was invisible for 18 months. Sabr is what protects you from the temptation to pivot off something that just hasn't finished baking." },
+    { type: 'p', text: "Every venture I've started has needed two years to feel like anything. Chasyr is in early access; that line on the chart is the visible part of work that was invisible for 18 months. Sabr is what protects you from the temptation to pivot off something that just hasn't finished baking." },
     { type: 'p', text: "The Quran pairs sabr with shukr - gratitude. They aren't opposites. Patience without gratitude is grinding. Gratitude without patience is naive. The combination is the closest thing I've found to a working engineering temperament." },
   ],
   // 4 - RAG pipelines
